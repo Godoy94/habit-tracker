@@ -1,0 +1,81 @@
+<div class="min-h-screen bg-slate-100">
+  <header class="bg-slate-900 text-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-8">
+      <div>
+        <p class="text-sm text-emerald-300 first-letter:uppercase">{{ todayLabel }}</p>
+        <h1 class="text-3xl font-black tracking-tight">Meus hábitos</h1>
+        <p class="mt-1 text-slate-300">Um dia de cada vez. Marque o que fez e acompanhe as sequências.</p>
+      </div>
+      <div class="min-w-56">
+        <p class="text-sm text-slate-300" data-testid="today-summary">
+          {{ habits().length === 0 ? 'Nenhum hábito cadastrado' : done() + ' de ' + habits().length + ' feitos hoje' }}
+        </p>
+        <div
+          class="mt-2 h-3 overflow-hidden rounded-full bg-slate-700"
+          role="progressbar"
+          aria-label="Progresso de hoje"
+          [attr.aria-valuenow]="progress()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="h-full rounded-full bg-emerald-400 transition-all" [style.width.%]="progress()"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <p role="status" aria-live="polite" class="sr-only">{{ message() }}</p>
+
+  <main class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[340px_1fr]">
+    <app-habit-form
+      [editing]="editing()"
+      [validate]="validate"
+      (saved)="save($event)"
+      (cancelled)="editing.set(null)"
+    />
+
+    <div class="space-y-6">
+      <section aria-labelledby="hoje-titulo" class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <h2 id="hoje-titulo" class="mb-4 font-bold text-slate-900">Hoje</h2>
+        <app-today-list
+          [habits]="habits()"
+          [today]="today"
+          (toggle)="toggle($event, today)"
+          (edit)="editing.set($event)"
+          (remove)="remove($event)"
+        />
+      </section>
+
+      @if (selected(); as habit) {
+        <section aria-labelledby="historico-titulo" class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="historico-titulo" class="font-bold text-slate-900">Histórico</h2>
+            <div class="flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Modo de visualização">
+              <button type="button" [attr.aria-pressed]="view() === 'week'" (click)="view.set('week')" class="rounded-lg px-4 py-1.5 text-sm font-medium text-slate-600 transition aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-emerald-500">Semana</button>
+              <button type="button" [attr.aria-pressed]="view() === 'month'" (click)="view.set('month')" class="rounded-lg px-4 py-1.5 text-sm font-medium text-slate-600 transition aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-emerald-500">Mês</button>
+            </div>
+          </div>
+          @if (view() === 'week') {
+            <app-week-view
+              [habits]="habits()"
+              [today]="today"
+              [reference]="weekRef()"
+              (navigate)="weekRef.set($event)"
+              (toggle)="toggle($event.habit, $event.date)"
+            />
+          } @else {
+            <app-month-view
+              [habits]="habits()"
+              [habit]="habit"
+              [today]="today"
+              [month]="month()"
+              (selectHabit)="selectedId.set($event)"
+              (navigate)="month.set($event)"
+              (toggle)="toggle($event.habit, $event.date)"
+            />
+          }
+        </section>
+      }
+    </div>
+  </main>
+</div>
